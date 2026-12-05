@@ -21,8 +21,10 @@
 
 #include <QSet>
 #include <QStringList>
+#include <QVector>
 #include <QWidget>
 
+class QComboBox;
 class QLabel;
 class QPushButton;
 class QSlider;
@@ -44,26 +46,46 @@ private slots:
 	void TogglePlayback();
 	void TogglePlaylist();
 	void PlaySelectedTrack();
+	void CreatePlaylist();
+	void RenamePlaylist();
+	void SelectPlaylist(int index);
+	void RemoveSelectedTrack();
 	void HandleMediaEnded();
 	void UpdateProgress();
 
 private:
+	struct Playlist {
+		QString name;
+		QStringList tracks;
+		QSet<int> playedTracks;
+	};
+
 	void AddTracks(const QStringList &tracks);
-	void PlayTrack(int index);
+	void LoadPlaylists();
+	void SavePlaylists();
+	void RefreshPlaylistSelector();
+	void ResetProgress();
+	void PlayTrack(int playlistIndex, int index);
 	void PlayCurrentTrack();
-	int NextUnplayedTrack() const;
+	void PlayNextTrackInPlaylist(int playlistIndex);
+	int NextUnplayedTrack(int playlistIndex) const;
 	void RefreshPlaylist();
 	void UpdateTrackLabel();
 	void UpdatePlaybackButton();
 	void SeekToPosition();
 	QString FormatTime(int64_t milliseconds) const;
 
-	QStringList tracks;
-	QSet<int> playedTracks;
-	int currentTrack = -1;
+	QVector<Playlist> playlists;
+	int currentPlaylist = -1;
+	int playbackPlaylist = -1;
+	int playbackTrack = -1;
 	OBSSourceAutoRelease source;
 	OBSSignal mediaEndedSignal;
 	QPushButton *playlistButton = nullptr;
+	QPushButton *createPlaylistButton = nullptr;
+	QPushButton *renamePlaylistButton = nullptr;
+	QPushButton *removeTrackButton = nullptr;
+	QComboBox *playlistSelector = nullptr;
 	QLabel *trackLabel = nullptr;
 	QLabel *positionLabel = nullptr;
 	QLabel *durationLabel = nullptr;
